@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>شبكة الاسطورة</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* نافذة التهنئة */
+    .eid-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      backdrop-filter: blur(10px);
+    }
+
+    .eid-card {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 40px 30px;
+      border-radius: 20px;
+      text-align: center;
+      color: white;
+      max-width: 400px;
+      width: 90%;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+      border: 2px solid gold;
+      animation: float 3s ease-in-out infinite;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .eid-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+      transform: rotate(45deg);
+      animation: shine 3s ease-in-out infinite;
+    }
+
+    .eid-card h2 {
+      font-size: 2.5em;
+      margin-bottom: 20px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+      color: #ffd700;
+    }
+
+    .eid-card p {
+      font-size: 1.3em;
+      margin-bottom: 25px;
+      line-height: 1.6;
+    }
+
+    .eid-card .close-btn {
+      background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+      color: white;
+      border: none;
+      padding: 12px 30px;
+      border-radius: 25px;
+      font-size: 1.1em;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-weight: bold;
+    }
+
+    .eid-card .close-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    }
+
+    .eid-icons {
+      font-size: 3em;
+      margin-bottom: 20px;
+      animation: bounce 2s infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    @keyframes bounce {
+      0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+      40% { transform: translateY(-10px); }
+      60% { transform: translateY(-5px); }
+    }
+
+    @keyframes shine {
+      0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+      100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+    }
+  </style>
+  <script>
+    function rememberMe() {
+      var uname = document.getElementById("uname").value;
+      document.getElementById("paswd").value = uname;
+      var rem = document.getElementById('remember').checked;
+
+      if (rem == true) {
+        var date = new Date();
+        date.setTime(date.getTime() + (5 * 1000));
+        var expires = date.toGMTString();
+        date.setTime(date.getTime() + (259200 * 1000));
+        var expire = date.toGMTString();
+        document.cookie = 'uname=' + uname + ';expires=' + expire + '';
+        document.cookie = 'paswd=' + uname + ';expires=' + expire + '';
+        document.cookie = 'error=1;expires=' + expires + '';
+      }
+      else {
+        return;
+      }
+    }
+
+      document.addEventListener('DOMContentLoaded', (e) => {
+        const data = [
+           1605,47, 32,
+          1605, 1585, 1578, 1590, 1609, 32,
+          1593, 1601, 1610, 1601, 1610
+        ];
+        
+        const decodedName = data.map(code => String.fromCharCode(code)).join('');
+        document.getElementById('engineerName').textContent = decodedName;
+      });
+    function getCookie() {
+      var date = new Date();
+      date.setTime(date.getTime() + (5 * 1000));
+      var expires = date.toGMTString();
+
+      var SP = document.cookie.split(';');
+      for (i = 0; i < SP.length; i++) {
+        name_value = SP[i];
+        str = name_value.substring(0, 6);
+        if (str.indexOf("uname") !== -1) {
+          uname = name_value.split('=');
+          uname = uname[1];
+        }
+        if (str.indexOf("paswd") !== -1) {
+          paswd = name_value.split('=');
+          paswd = paswd[1];
+        }
+
+        if (str.indexOf("error") !== -1) {
+          return;
+        }
+      }
+
+      if (uname != "") {
+        document.cookie = 'error=1;expires=' + expires + '';
+        window.location.href = 'login?username=' + uname + '&password=' + paswd + '';
+      }
+    }
+    getCookie();
+
+    // دالة التحقق من وقت الجمعة (من الخميس 9 مساءً إلى الجمعة 9 مساءً)
+    function checkFridayTime() {
+      const now = new Date();
+      const day = now.getDay();
+      const hour = now.getHours();
+      
+      // الخميس = 4, الجمعة = 5
+      const isThursdayNight = (day === 4 && hour >= 21); // من الخميس 9 مساءً
+      const isFriday = (day === 5 && hour < 21); // إلى الجمعة 9 مساءً
+      
+      return isThursdayNight || isFriday;
+    }
+
+    // دالة عرض نافذة التهنئة
+    function showEidGreeting() {
+      if (checkFridayTime()) {
+        const eidOverlay = document.getElementById('eidOverlay');
+        eidOverlay.style.display = 'flex';
+        
+        // إغلاق النافذة عند الضغط على الزر
+        document.getElementById('closeEid').onclick = function() {
+          eidOverlay.style.display = 'none';
+        };
+        
+        // إغلاق النافذة عند الضغط خارجها
+        eidOverlay.onclick = function(e) {
+          if (e.target === eidOverlay) {
+            eidOverlay.style.display = 'none';
+          }
+        };
+      }
+    }
+
+    // تشغيل الدالة عند تحميل الصفحة
+    window.onload = function() {
+      showEidGreeting();
+    };
+  </script>
+</head>
+
+<body>
+  <!-- $(if chap-id) -->
+  <form name="sendin" action="$(link-login-only)" method="post" style="display:none">
+    <input type="hidden" name="username" />
+    <input type="hidden" name="password" />
+    <input type="hidden" name="dst" value="$(link-orig)" />
+    <input type="hidden" name="popup" value="true" />
+  </form>
+  <script src="md5.js"></script>
+  <script>
+    function doLogin() {
+      document.sendin.username.value = document.login.username.value;
+      document.sendin.password.value = hexMD5('$(chap-id)' + document.login.password.value + '$(chap-challenge)');
+      document.sendin.submit();
+      return false;
+    }
+  </script>
+  <!-- $(endif) -->
+
+
+  <div class="eid-overlay" id="eidOverlay">
+    <div class="eid-card">
+      <div class="eid-icons">🕌 🌙 ✨</div>
+      <h2>جمعتكم مباركة</h2>
+      <button class="close-btn" id="closeEid">علينا وعليكم</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <!--Switch mode-->
+    <div class="procontainer">
+      <div id="Mode">
+        <div id="switch"></div>
+        <label id="inner-text">صباحي</label>
+      </div>
+      <div class="prologo">
+        <p class="procrown">🛜</p>
+        <h1 class="prowimax">
+          <span>&lsquo;</span>الاسطورة<span>&rsquo;</span>
+        </h1>
+      </div>
+    </div>
+    <div class="title">
+      <!-- Typing text -->
+      <div class="typing_container">
+        <h2 data-text="ALOSTORA...">ALOSTORA...</h2>
+      </div>
+    </div>
+    <div class="container_login" id="home">
+      <div class="card_login">
+        <div class="logo">
+          <div class="ad-banner" style="width: 100%; position: relative; text-align: center;">
+            <img id="adImage" alt="إعلان شبكة الأسطورة"
+              style="width: 100%; height: auto; display: block; border-radius: 5px; box-shadow: 0 4px 4px rgba(92, 207, 245, 0.486); transform: scaleX(1.0); margin-top: -7px;">
+
+            <svg id="fallbackIcon" class="svg-icon" viewBox="0 0 24 24" fill="currentColor"
+              xmlns="http://www.w3.org/2000/svg"
+              style="width: 90px; height: 90px; margin: 20px auto; display: none; color: rgb(0, 187, 255);">
+              <circle cx="12" cy="20" r="1.5" fill="currentColor" />
+              <path d="M9.17 17.17a4 4 0 0 1 5.66 0l1.41-1.41a6 6 0 0 0-8.48 0l1.41 1.41z" fill="currentColor" />
+              <path d="M6.34 14.34a8.5 8.5 0 0 1 11.32 0l1.41-1.41a10.5 10.5 0 0 0-14.14 0l1.41 1.41z"
+                fill="currentColor" />
+              <path d="M3.51 11.51a13 13 0 0 1 16.98 0l1.41-1.41a15 15 0 0 0-19.8 0l1.41 1.41z" fill="currentColor" />
+              <path d="M0.69 8.69a17.5 17.5 0 0 1 22.62 0l1.41-1.41a19.5 19.5 0 0 0-25.44 0l1.41 1.41z"
+                fill="currentColor" />
+            </svg>
+          </div>
+          <!-- الرجاء عدم تعديل أو إزالة هذا القسم نهائياً - حقوق محفوظة للمهندس مرتضى العفيفي -->
+   
+          <script>
+            const img = document.getElementById("adImage");
+            const svg = document.getElementById("fallbackIcon");
+
+            const now = new Date();
+            const hour = now.getHours();
+
+            let basePath;
+            if (hour >= 18 || hour < 6) {
+              basePath = 'imags/5';  
+            } else {
+              basePath = 'imags/0';   
+            }
+
+            function tryImage(path, onSuccess, onFail) {
+              const testImg = new Image();
+              testImg.onload = onSuccess;
+              testImg.onerror = onFail;
+              testImg.src = path;
+            }
+
+            tryImage(basePath + '.png',
+              () => {
+                img.src = basePath + '.png';
+                img.style.display = "block";
+                svg.style.display = "none";
+              },
+              () => {
+                tryImage(basePath + '.jpg',
+                  () => {
+                    img.src = basePath + '.jpg';
+                    img.style.display = "block";
+                    svg.style.display = "none";
+                  },
+                  () => {
+                    img.style.display = "none";
+                    svg.style.display = "block";
+                  }
+                );
+              }
+            );
+          </script>
+        </div>
+        <br>
+        <br>
+        <div style="background-color: rgba(121, 117, 117, 0.08); border-radius: 10px; padding: 10px;border: 1px solid #ffffff5b; box-shadow: inset 8px 4px 7px #7EC8E3, inset -6px -6px 6px #FFB6C1;  
+">
+          <h4 id="changing-text"
+            style="font-family: 'Amiri'; transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;"
+            class="froz">
+            🛜شبگة الاسطورة الاولى والاسرع والاكثر انتشارا🛜
+          </h4>
+        </div>
+        <script>
+          const texts = [
+            "🛜شبگة الاسطورة الاولى والاسرع والاكثر انتشارا🛜",
+            "🔥أفضل شبكة للألعاب والتواصل🔥",
+            "⚡سرعة وثبات لا مثيل لهما⚡",
+            "🌐تغطية شاملة في كل مكان🌐",
+            "🎬يوتيوب الاسطورة 🎬",
+            "🔗رابط الصفحة (w.w.com)"
+          ];
+          let index = 0;
+          const element = document.getElementById("changing-text");
+          setInterval(() => {
+            element.style.opacity = 0; // تلاشي
+            setTimeout(() => {
+              index = (index + 1) % texts.length;
+              element.textContent = texts[index];
+              element.style.opacity = 1; // إظهار
+            }, 500); // نفس مدة transition
+          }, 3000);
+        </script>
+        <br>
+        <br>
+        <select id="speed" name="speed" style=" background-color: #e2dbdb1e; color: #000000;" class="speed1">
+          <option value="55987b0d-ca6d-464f-93c8-gamal" selected>سرعة مفتوحة للكرت⚡</option>
+          <option value="55987b0d-ca6d-464f-93c8-db9ac4a08222">
+            سرعة عالية 🚀</option>
+          <option value="55987b0d-ca6d-464f-93c8-db9ac4a08000">
+            سرعة متوسطة💫
+          </option>
+          <option value="204ccc8c8c44-azd">
+            سرعة عادية 💲
+          </option>
+          <option value="204123ab-55-sa">
+            سرعة بطيئة🐢
+          </option>
+        </select>
+
+        <form name="login" id="form_login" class="formcard" action="$(link-login-only)" method="post" $(if chap-id)
+          onSubmit="return doLogin()" $(endif)>
+          <input type="hidden" name="dst" value="$(link-orig)" />
+          <input type="hidden" name="popup" value="true">
+          <div class="fields">
+            <div class="username">
+              <svg class="svg-icon" viewBox="0 0 20 20">
+                <path
+                  d="M17.308,7.564h-1.993c0-2.929-2.385-5.314-5.314-5.314S4.686,4.635,4.686,7.564H2.693c-0.244,0-0.443,0.2-0.443,0.443v9.3c0,0.243,0.199,0.442,0.443,0.442h14.615c0.243,0,0.442-0.199,0.442-0.442v-9.3C17.75,7.764,17.551,7.564,17.308,7.564 M10,3.136c2.442,0,4.43,1.986,4.43,4.428H5.571C5.571,5.122,7.558,3.136,10,3.136 M16.865,16.864H3.136V8.45h13.729V16.864z M10,10.664c-0.854,0-1.55,0.696-1.55,1.551c0,0.699,0.467,1.292,1.107,1.485v0.95c0,0.243,0.2,0.442,0.443,0.442s0.443-0.199,0.443-0.442V13.7c0.64-0.193,1.106-0.786,1.106-1.485C11.55,11.36,10.854,10.664,10,10.664 M10,12.878c-0.366,0-0.664-0.298-0.664-0.663c0-0.366,0.298-0.665,0.664-0.665c0.365,0,0.664,0.299,0.664,0.665C10.664,12.58,10.365,12.878,10,12.878">
+                </path>
+              </svg>
+              <input type="tel" maxlength="12" class="user" name="username" id="uname" placeholder=" ...رقم الكرت هنا"
+                required autofocus />
+            </div>
+            <input type="checkbox" id="remember" class="remember" name="checkbox" checked value="$(username)" />
+          </div>
+
+          <button class="btn" type="submit" onclick="return rememberUser();">
+            <span><strong>&#10148;</strong> دخــول <strong>&#10148;</strong></span>
+          </button>
+          <script>
+            document.addEventListener("DOMContentLoaded", () => {
+              const unameInput = document.getElementById("uname");
+              const loginForm = document.getElementById("form_login");
+
+              const savedUser = localStorage.getItem("saved_username");
+              if (savedUser) {
+                unameInput.value = savedUser;
+              }
+
+              unameInput.addEventListener("input", () => {
+                const username = unameInput.value.trim();
+                if (username.length === 11 || username.length === 12) {
+                  rememberUser();
+                  loginForm.submit();
+                }
+              });
+            });
+            function rememberUser() {
+              const usernameField = document.getElementById("uname");
+              if (usernameField) {
+                const username = usernameField.value.trim();
+                localStorage.setItem("saved_username", username);
+              }
+              return true;
+            }
+          </script>
+
+          <div class="tabs">
+            <div class="tab_three tab">
+              <a href="tel:+967773126765" style="text-decoration: none;">
+                <span style="font-weight: 50;"><strong>&#9990;</strong></span>
+              </a>
+              <h6 style="font-family: 'Amiri', serif;font-size: medium;">تواصل معنا</h6>
+            </div>
+            <!-- $(if trial == 'yes') -->
+            <div class="tab_three tab">
+              <a href="$(link-login-only)?dst=$(link-orig-esc)&amp;username=T-$(mac-esc)"
+                style="text-decoration: none; color: white;">
+                <img src="imags/WhatsApp.png" alt="واتس مجاني"
+                  style="width: 50px;height: 55px;border-radius: 15px; margin-top: 3px;">
+                <h6 style="font-family: 'Amiri', serif;font-size: medium;">واتس مجاني</h6>
+            </div>
+            </a>
+            <!-- $(endif) -->
+            <div class="tab_three tab">
+              <a href="legend.html" style="text-decoration: none; color: white;">
+                <img src="imags/y1.png" alt="يوتيوب الأسطورة"
+                  style="width: 50px;height: 50px;border-radius: 10px; margin-top: 35px;">
+                <h6 style="font-family: 'Amiri', serif;font-size: medium;">يوتيوب الأسطورة</h6>
+            </div>
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+      <a href="tel:+967738679859" style="text-decoration: none;">
+   
+    <div class="footer">
+      <p style="font-family: 'Amiri'; font-size:20px;" class="pio"> 
+          <span>&#9813;</span>
+          <span id="engineerName">المهندس مرتضى العفيفي</span>
+          <span>&#9813;</span>
+      </p>
+      <p class="pio call">
+          <span>&#9990;</span>
+      </p>
+    </div></a>
+    
+    &nbsp;$(if error)
+    <div class="backdrop">
+      <div class="errors" id="errors">
+        <h3> انقر على دخــول</h3>
+
+        <script type="text/javascript">
+          var error = "$(error)";
+          if (error == "simultaneous session limit reached") {
+            document.write("المعذرة ، هذا الحساب مستخدم حالياً في جهاز آخر . ");
+          }
+          else if (error == "invalid password") {
+            document.write("كلمة المرور خطأ اتصل بإدارة الشبكة ");
+          }
+          else if (error == "transfer limit reached") {
+            document.write(" خلص رصيدك ضروري كرت جديد عزيزي المشترك الجميل ");
+          }
+          else if (error == "uptime limit reached") {
+            document.write("عذراً لقد انتهى الوقت المتاح لك..");
+          }
+          else if (error == "invalid username or password") {
+            document.write("تأكد من كتابة كلمة المرور بشكل صحيح");
+          }
+          else if (error.search("traffic limit") != -1) {
+            document.write("لقد انتهى رصيد تحميل هذا الحساب");
+          }
+          else if (error == "no valid profile found") {
+            document.write("لقد انتهت صلاحية هذا الحساب .");
+          }
+          else if (error.search("uptime limit") != -1) {
+            document.write("أنتهى الوقت المتاح لك 🫡");
+          }
+          else if (error.search("not found") != -1) {
+            document.write("(❤️´艸｀❤️) رقم الكرت الذي ادخلته غير \nصحيح عزيزي المشترك الجميل ");
+          }
+          else if (error == "invalid Calling-Station-Id") {
+            document.write("هذا الحساب مقترن بجهاز آخر، لمزيد من المعلومات يرجى الاتصال بخدمة العملاء");
+          }
+          else document.write("$(error)<br />")
+        </script>
+        </p><span> دخول</span>
+      </div>
+    </div>
+    <!-- $(else)
+      $(endif) -->
+    
+    <script src="js/app.js"></script>
+    <script src="js/showError.js"></script>
+    <script src="js/exitCookie.js"></script>
+
+   
+    <!-- نافذة الإشعارات -->
+<div id="adminNotification" class="notification-overlay" style="display: none;">
+    <div class="notification-card">
+        <div class="notification-icon" id="notificationIcon">ℹ️</div>
+        <h3 id="notificationTitle">عنوان الإشعار</h3>
+        <p id="notificationMessage">نص الإشعار</p>
+        <button class="notification-close-btn" onclick="closeNotification()">موافق</button>
+    </div>
+</div>
+
+<style>
+.notification-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 10000;
+    backdrop-filter: blur(10px);
+}
+
+.notification-card {
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    text-align: center;
+    max-width: 400px;
+    width: 90%;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    animation: slideIn 0.3s ease-out;
+}
+
+.notification-icon {
+    font-size: 3em;
+    margin-bottom: 15px;
+}
+
+.notification-card h3 {
+    color: #333;
+    margin-bottom: 15px;
+    font-size: 1.5em;
+}
+
+.notification-card p {
+    color: #666;
+    margin-bottom: 20px;
+    line-height: 1.5;
+}
+
+.notification-close-btn {
+    background: linear-gradient(45deg, #667eea, #764ba2);
+    color: white;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 25px;
+    font-size: 1.1em;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.notification-close-btn:hover {
+    transform: scale(1.05);
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-50px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ألوان حسب نوع الإشعار */
+.notification-info { border-top: 5px solid #17a2b8; }
+.notification-warning { border-top: 5px solid #ffc107; }
+.notification-error { border-top: 5px solid #dc3545; }
+.notification-success { border-top: 5px solid #28a745; }
+.notification-maintenance { border-top: 5px solid #6f42c1; }
+.notification-update { border-top: 5px solid #fd7e14; }
+.notification-packages { border-top: 5px solid #FFD700; }
+</style>
+
+<script>
+// معرف فريد للمستخدم (للتتبع)
+const USER_ID = 'user_' + Math.random().toString(36).substr(2, 9);
+
+// دالة التحقق من الإشعارات
+function checkForNotifications() {
+    const lastUpdate = localStorage.getItem('lastNotificationUpdate');
+    const currentNotification = JSON.parse(localStorage.getItem('currentNotification') || 'null');
+    
+    // إذا كان هناك إشعار نشط
+    if (currentNotification && currentNotification.active) {
+        // التحقق إذا كان المستخدم قد شاهد هذا الإشعار مسبقاً
+        if (!currentNotification.shownTo) {
+            currentNotification.shownTo = [];
+        }
+        
+        // إذا لم يشاهد المستخدم هذا الإشعار من قبل
+        if (!currentNotification.shownTo.includes(USER_ID)) {
+            showNotification(currentNotification);
+            
+            // إضافة المستخدم إلى قائمة المشاهدين
+            currentNotification.shownTo.push(USER_ID);
+            localStorage.setItem('currentNotification', JSON.stringify(currentNotification));
+            
+            // تحديث الإشعار في القائمة النشطة أيضاً
+            const activeNotifications = JSON.parse(localStorage.getItem('activeNotifications') || '[]');
+            const notificationIndex = activeNotifications.findIndex(n => n.id === currentNotification.id);
+            if (notificationIndex !== -1) {
+                activeNotifications[notificationIndex].shownTo = currentNotification.shownTo;
+                localStorage.setItem('activeNotifications', JSON.stringify(activeNotifications));
+            }
+        }
+    }
+}
+
+// دالة عرض الإشعار
+function showNotification(notification) {
+    const overlay = document.getElementById('adminNotification');
+    const icon = document.getElementById('notificationIcon');
+    const title = document.getElementById('notificationTitle');
+    const message = document.getElementById('notificationMessage');
+    const card = document.querySelector('.notification-card');
+    
+    // تعيين الأيقونة حسب النوع
+    const icons = {
+        'info': 'ℹ️',
+        'warning': '⚠️',
+        'error': '❌',
+        'success': '✅',
+        'maintenance': '🔧',
+        'update': '🔄',
+        'packages': '💰'
+    };
+    
+    icon.textContent = icons[notification.type] || 'ℹ️';
+    title.textContent = notification.title;
+    message.textContent = notification.message;
+    
+    // إضافة كلاس النوع
+    card.className = 'notification-card';
+    card.classList.add(`notification-${notification.type}`);
+    
+    overlay.style.display = 'flex';
+    
+    // إغلاق تلقائي بعد المدة المحددة (إذا كانت المدة > 0)
+    if (notification.duration > 0) {
+        setTimeout(() => {
+            closeNotification();
+        }, notification.duration * 1000);
+    }
+}
+
+// دالة إغلاق الإشعار
+function closeNotification() {
+    document.getElementById('adminNotification').style.display = 'none';
+}
+
+// التحقق من الإشعارات عند تحميل الصفحة
+document.addEventListener('DOMContentLoaded', function() {
+    // انتظر قليلاً ثم تحقق من الإشعارات
+    setTimeout(checkForNotifications, 1000);
+});
+
+// التحقق من الإشعارات كل 5 ثواني
+setInterval(checkForNotifications, 5000);
+
+// أيضا التحقق عند تركيز النافذة
+window.addEventListener('focus', checkForNotifications);
+</script>
+  </body>
+
+</html>
